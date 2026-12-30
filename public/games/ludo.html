@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ludo | Eager Kids Lab</title>
+<meta name="description" content="Play Ludo, free and ad-free, at Eager Kids Lab.">
+<link rel="icon" href="/assets/logo-icon.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/games/ludo.css">
+</head>
+<body>
+<main id="home">
+  <div id="seats"></div>
+  <aside>
+    <header></header>
+    <section id="vSeats">
+      <h1>Take a corner</h1>
+      <p>Tap a colour to choose who plays it. Two to four players share this screen and take turns.</p>
+      <div class="two"><button id="full">Full game<small>Four pieces each</small></button><button id="quick">Quick game<small>Two pieces each</small></button></div>
+      <button class="dark" id="start">Start game</button>
+      <button id="resume">Resume saved game</button>
+      <button id="how">How to play</button>
+    </section>
+    <section id="vProfiles">
+      <h2>Profiles</h2>
+      <p>Pick a player name to keep score, wins and captures. No typing needed, and progress stays on this device.</p>
+      <div id="plist"></div>
+      <button id="new">+ New profile</button>
+      <p id="msg" role="status"></p>
+    </section>
+  </aside>
+</main>
+<main id="game" hidden>
+  <header></header>
+  <div class="play">
+    <svg id="board" viewBox="0 0 15 15" aria-label="Ludo board"></svg>
+    <div class="side">
+      <div><h1 id="turn"></h1><p id="hint" role="status"></p></div>
+      <div class="dice"><button id="die" aria-label="Die"></button><button class="dark" id="roll">Roll</button></div>
+      <div id="list"></div>
+      <button id="keep">Save guest progress</button>
+    </div>
+  </div>
+</main>
+<dialog id="dlg"><h2 id="dt"></h2><div id="opts"></div></dialog>
+<script src="/games/ludo.js"></script>
+</body>
+</html>
