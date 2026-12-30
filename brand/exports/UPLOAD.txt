@@ -1,0 +1,25 @@
+Eager Kids Lab — social profile export kit
+
+Upload the square profile files as-is. YouTube, Instagram, and Facebook will crop them to a circle.
+
+YOUTUBE
+- Profile picture: youtube/profile-800x800.jpg
+- Channel banner: youtube/banner-2560x1440.jpg
+- Video watermark: youtube/watermark-150x150.png
+- Circle preview only: youtube/profile-circle-preview-800.png
+- Crop check only: youtube/banner-safe-area-preview.jpg
+
+INSTAGRAM
+- Profile picture: instagram/profile-1080x1080.jpg
+- Smaller fallback: instagram/profile-320x320.jpg
+- Square logo post: instagram/logo-square-1080x1080.jpg
+
+FACEBOOK
+- Profile picture: facebook/profile-1080x1080.jpg
+- Smaller fallback: facebook/profile-320x320.jpg
+- Page cover: facebook/cover-851x315.jpg
+
+Notes
+- Do not upload the circle preview files. Platforms need the square versions.
+- The YouTube banner keeps the channel name inside the center safe area so it stays visible on phones, computers, and TVs.
+- youtube/banner-illustrated-2560x1440.jpg is full artwork for TV, but the name can crop on phones. Use banner-2560x1440.jpg for the channel.

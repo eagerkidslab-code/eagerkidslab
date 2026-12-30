@@ -1,0 +1,13 @@
+{
+  "name": "eagerkidslab",
+  "private": true,
+  "description": "Eager Kids Lab website for eagerkidslab.com",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "preview": "wrangler dev"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}
