@@ -8,11 +8,14 @@ import sys
 from pathlib import Path
 
 import edge_tts
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 WIDTH, HEIGHT = 1080, 1920
 VOICE = "en-US-JennyNeural"
+NAVY = (18, 58, 107)
+CREAM = (255, 248, 236)
+CARD_KINDS = {"note", "sun", "choice", "answer", "action"}
 
 
 def font(name: str, size: int) -> ImageFont.FreeTypeFont:
@@ -32,46 +35,76 @@ def wrap(draw: ImageDraw.ImageDraw, text: str, face: ImageFont.FreeTypeFont, wid
             current = word
     if current:
         lines.append(current)
-    return lines
+    return lines or [""]
 
 
-def draw_fizz(draw: ImageDraw.ImageDraw, x: int, y: int, scale: float = 1.0) -> None:
-    s = scale
-    draw.ellipse((x + 70 * s, y + 250 * s, x + 250 * s, y + 310 * s), fill=(210, 232, 220))
-    draw.polygon(
-        [(x + 78 * s, y + 92 * s), (x + 168 * s, y + 28 * s), (x + 250 * s, y + 92 * s), (x + 292 * s, y + 250 * s), (x + 28 * s, y + 250 * s)],
-        fill=(245, 185, 66),
-    )
-    draw.rounded_rectangle((x + 118 * s, y + 8 * s, x + 210 * s, y + 48 * s), radius=12, fill=(227, 148, 18))
-    draw.ellipse((x + 108 * s, y + 118 * s, x + 148 * s, y + 158 * s), fill="white")
-    draw.ellipse((x + 178 * s, y + 118 * s, x + 218 * s, y + 158 * s), fill="white")
-    draw.ellipse((x + 120 * s, y + 130 * s, x + 140 * s, y + 150 * s), fill=(28, 45, 74))
-    draw.ellipse((x + 190 * s, y + 130 * s, x + 210 * s, y + 150 * s), fill=(28, 45, 74))
-    draw.arc((x + 128 * s, y + 158 * s, x + 200 * s, y + 210 * s), 20, 160, fill=(28, 45, 74), width=6)
-    draw.line((x + 40 * s, y + 150 * s, x + 8 * s, y + 188 * s), fill=(18, 58, 107), width=10)
-    draw.line((x + 280 * s, y + 150 * s, x + 318 * s, y + 120 * s), fill=(18, 58, 107), width=10)
-    draw.line((x + 120 * s, y + 250 * s, x + 108 * s, y + 292 * s), fill=(18, 58, 107), width=10)
-    draw.line((x + 200 * s, y + 250 * s, x + 214 * s, y + 292 * s), fill=(18, 58, 107), width=10)
+def load_character(name: str) -> Image.Image:
+    path = ROOT / "studio" / "assets" / f"{name}.png"
+    if not path.exists():
+        raise SystemExit(f"missing character art: {path}")
+    return Image.open(path).convert("RGBA")
 
 
-def draw_dot(draw: ImageDraw.ImageDraw, x: int, y: int, scale: float = 1.0) -> None:
-    s = scale
-    draw.ellipse((x + 40 * s, y + 250 * s, x + 200 * s, y + 300 * s), fill=(210, 232, 220))
-    draw.ellipse((x + 28 * s, y + 78 * s, x + 212 * s, y + 262 * s), fill=(78, 179, 240))
-    draw.polygon([(x + 120 * s, y + 8 * s), (x + 196 * s, y + 128 * s), (x + 44 * s, y + 128 * s)], fill=(78, 179, 240))
-    draw.ellipse((x + 78 * s, y + 118 * s, x + 112 * s, y + 152 * s), fill="white")
-    draw.ellipse((x + 132 * s, y + 118 * s, x + 166 * s, y + 152 * s), fill="white")
-    draw.ellipse((x + 88 * s, y + 128 * s, x + 104 * s, y + 144 * s), fill=(28, 45, 74))
-    draw.ellipse((x + 142 * s, y + 128 * s, x + 158 * s, y + 144 * s), fill=(28, 45, 74))
-    draw.arc((x + 96 * s, y + 150 * s, x + 150 * s, y + 190 * s), 20, 160, fill=(28, 45, 74), width=5)
-    draw.line((x + 48 * s, y + 160 * s, x + 16 * s, y + 198 * s), fill=(18, 58, 107), width=8)
-    draw.line((x + 196 * s, y + 160 * s, x + 228 * s, y + 198 * s), fill=(18, 58, 107), width=8)
-    draw.line((x + 96 * s, y + 248 * s, x + 88 * s, y + 286 * s), fill=(18, 58, 107), width=8)
-    draw.line((x + 146 * s, y + 248 * s, x + 156 * s, y + 286 * s), fill=(18, 58, 107), width=8)
+def paste_character(canvas: Image.Image, sprite: Image.Image, cx: int, feet_y: int, height: int) -> None:
+    scale = height / sprite.height
+    size = (max(1, int(sprite.width * scale)), max(1, int(sprite.height * scale)))
+    art = sprite.resize(size, Image.Resampling.LANCZOS)
+    art = art.filter(ImageFilter.UnsharpMask(radius=1.4, percent=90, threshold=2))
+    x = cx - art.width // 2
+    y = feet_y - art.height
+    shadow = Image.new("RGBA", (art.width, 36), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).ellipse((18, 8, art.width - 18, 30), fill=(18, 58, 107, 38))
+    canvas.alpha_composite(shadow, (x, feet_y - 22))
+    canvas.alpha_composite(art, (x, y))
 
 
-def draw_scene(story: dict, scene: dict, path: Path) -> None:
-    image = Image.new("RGB", (WIDTH, HEIGHT), (255, 248, 236))
+def draw_centered_lines(draw: ImageDraw.ImageDraw, lines: list[str], y: int, face: ImageFont.FreeTypeFont, fill, gap: int, x: int = 540) -> None:
+    for line in lines:
+        draw.text((x, y), line, font=face, fill=fill, anchor="mm")
+        y += gap
+
+
+def draw_card(draw: ImageDraw.ImageDraw, card: dict) -> None:
+    kind = card.get("kind")
+    if kind == "choice":
+        draw.rounded_rectangle((90, 640, 500, 1040), radius=36, fill="white")
+        draw.rounded_rectangle((580, 640, 990, 1040), radius=36, fill="white")
+        left = font("Fredoka.ttf", 56)
+        right = font("Fredoka.ttf", 56)
+        draw_centered_lines(draw, wrap(draw, card.get("left", ""), left, 340), 800, left, NAVY, 64, 295)
+        draw_centered_lines(draw, wrap(draw, card.get("right", ""), right, 340), 800, right, NAVY, 64, 785)
+        draw.ellipse((500, 800, 580, 880), fill=(227, 148, 18))
+        draw.text((540, 840), "or", font=font("Fredoka.ttf", 36), fill="white", anchor="mm")
+        prompt = card.get("prompt") or "Which one?"
+        draw.text((540, 1088), prompt, font=font("Nunito.ttf", 44), fill=(42, 82, 136), anchor="mm")
+        return
+
+    draw.rounded_rectangle((160, 640, 920, 1100), radius=44, fill="white")
+    if kind == "sun":
+        draw.ellipse((400, 700, 680, 980), fill=(245, 185, 66))
+        draw.text((540, 840), card.get("label", "Morning"), font=font("Fredoka.ttf", 64), fill="white", anchor="mm")
+        return
+    if kind == "answer":
+        big = card.get("big", "")
+        draw.text((540, 800), big, font=font("Fredoka.ttf", 160 if len(big) < 4 else 84), fill=(227, 148, 18), anchor="mm")
+        label = card.get("label", "")
+        draw_centered_lines(draw, wrap(draw, label, font("Fredoka.ttf", 58), 680), 980, font("Fredoka.ttf", 58), NAVY, 68)
+        return
+
+    title = card.get("title") or card.get("label") or ""
+    title_font = font("Fredoka.ttf", 72)
+    lines = wrap(draw, title, title_font, 680)
+    start = 820 if not card.get("subtitle") else 780
+    draw_centered_lines(draw, lines, start, title_font, NAVY, 82)
+    if card.get("strike"):
+        draw.line((300, 860, 780, 980), fill=(255, 122, 89), width=14)
+    subtitle = card.get("subtitle")
+    if subtitle:
+        draw.text((540, 1000), subtitle, font=font("Fredoka.ttf", 52), fill=NAVY, anchor="mm")
+
+
+def draw_scene(story: dict, scene: dict, path: Path, fizz: Image.Image, dot: Image.Image) -> None:
+    image = Image.new("RGBA", (WIDTH, HEIGHT), CREAM + (255,))
     draw = ImageDraw.Draw(image)
     draw.ellipse((-180, -220, 520, 420), fill=(255, 232, 186))
     draw.ellipse((700, 1480, 1280, 2060), fill=(214, 236, 248))
@@ -79,71 +112,46 @@ def draw_scene(story: dict, scene: dict, path: Path) -> None:
     category = story.get("category", "Eager Kids Lab")
     badge = font("Nunito.ttf", 42)
     badge_w = draw.textlength(category, font=badge)
-    draw.rounded_rectangle((540 - badge_w / 2 - 28, 90, 540 + badge_w / 2 + 28, 168), radius=36, fill=(18, 58, 107))
+    draw.rounded_rectangle((540 - badge_w / 2 - 28, 90, 540 + badge_w / 2 + 28, 168), radius=36, fill=NAVY)
     draw.text((540, 128), category, font=badge, fill="white", anchor="mm")
 
-    title_font = font("Fredoka.ttf", 72)
+    title_font = font("Fredoka.ttf", 68)
     y = 230
     for line in wrap(draw, story["title"], title_font, 900):
-        draw.text((540, y), line, font=title_font, fill=(18, 58, 107), anchor="mm")
-        y += 86
+        draw.text((540, y), line, font=title_font, fill=NAVY, anchor="mm")
+        y += 80
 
-    visual = scene["visual"]
-    if visual == "yesterday":
-        draw.rounded_rectangle((190, 620, 890, 1080), radius=40, fill="white")
-        draw.text((540, 760), "Yesterday", font=font("Fredoka.ttf", 78), fill=(91, 107, 130), anchor="mm")
-        draw.line((300, 860, 780, 980), fill=(255, 122, 89), width=14)
-        draw.text((540, 1020), "done", font=font("Fredoka.ttf", 56), fill=(18, 58, 107), anchor="mm")
-    elif visual == "morning":
-        draw.ellipse((390, 640, 690, 940), fill=(245, 185, 66))
-        draw.text((540, 1020), "Morning", font=font("Fredoka.ttf", 72), fill=(18, 58, 107), anchor="mm")
-    elif visual == "guess":
-        draw.rounded_rectangle((90, 640, 500, 1040), radius=36, fill="white")
-        draw.rounded_rectangle((580, 640, 990, 1040), radius=36, fill="white")
-        draw.text((295, 800), "One day", font=font("Fredoka.ttf", 64), fill=(18, 58, 107), anchor="mm")
-        draw.text((785, 800), "All days", font=font("Fredoka.ttf", 64), fill=(18, 58, 107), anchor="mm")
-        draw.text((540, 1120), "What do you think?", font=font("Nunito.ttf", 48), fill=(42, 82, 136), anchor="mm")
-    elif visual == "answer":
-        draw.rounded_rectangle((240, 640, 840, 1100), radius=48, fill="white")
-        draw.text((540, 800), "1", font=font("Fredoka.ttf", 180), fill=(227, 148, 18), anchor="mm")
-        draw.text((540, 1000), "First day", font=font("Fredoka.ttf", 64), fill=(18, 58, 107), anchor="mm")
-    elif visual == "today":
-        draw.rounded_rectangle((180, 680, 900, 1080), radius=40, fill="white")
-        draw.text((540, 880), "Look around", font=font("Fredoka.ttf", 72), fill=(18, 58, 107), anchor="mm")
-    else:
-        draw.rounded_rectangle((180, 680, 900, 1080), radius=40, fill="white")
-        draw.text((540, 880), "Next day", font=font("Fredoka.ttf", 72), fill=(18, 58, 107), anchor="mm")
-
-    draw_fizz(draw, 120, 1180, 1.15)
-    draw_dot(draw, 680, 1220, 1.2)
+    draw_card(draw, scene["card"])
 
     speaker = scene.get("speaker", "")
-    if speaker:
-        draw.text((540, 1628), speaker, font=font("Fredoka.ttf", 40), fill=(18, 58, 107), anchor="mm")
+    fizz_h = 390 if speaker in {"Fizz", "Both"} else 350
+    dot_h = 360 if speaker in {"Dot", "Both"} else 320
+    paste_character(image, fizz, 300, 1558, fizz_h)
+    paste_character(image, dot, 790, 1558, dot_h)
+
+    draw = ImageDraw.Draw(image)
+    if speaker == "Fizz":
+        draw.text((300, 1608), speaker, font=font("Fredoka.ttf", 40), fill=NAVY, anchor="mm")
+    elif speaker == "Dot":
+        draw.text((790, 1608), speaker, font=font("Fredoka.ttf", 40), fill=NAVY, anchor="mm")
+    elif speaker:
+        draw.text((540, 1608), speaker, font=font("Fredoka.ttf", 40), fill=NAVY, anchor="mm")
 
     caption_font = font("Nunito.ttf", 46)
     caption_lines = wrap(draw, scene["caption"], caption_font, 900)
-    box_top = 1668
-    draw.rounded_rectangle((70, box_top, 1010, box_top + 70 + 58 * len(caption_lines)), radius=32, fill=(18, 58, 107))
-    text_y = box_top + 48
+    box_top = 1650
+    draw.rounded_rectangle((70, box_top, 1010, box_top + 56 + 58 * len(caption_lines)), radius=32, fill=NAVY)
+    text_y = box_top + 46
     for line in caption_lines:
         draw.text((540, text_y), line, font=caption_font, fill="white", anchor="mm")
         text_y += 56
 
-    image.save(path)
+    image.convert("RGB").save(path)
 
 
 async def speak(text: str, path: Path) -> None:
     communicate = edge_tts.Communicate(text, VOICE, rate="-8%")
     await communicate.save(str(path))
-
-
-def duration(path: Path) -> float:
-    result = subprocess.check_output(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
-        text=True,
-    )
-    return float(result.strip())
 
 
 def main() -> None:
@@ -154,16 +162,20 @@ def main() -> None:
     story = json.loads(story_path.read_text())
     work = story_path.parent / "render"
     work.mkdir(exist_ok=True)
+    fizz = load_character("fizz")
+    dot = load_character("dot")
 
     clips = []
     for index, scene in enumerate(story["scenes"], start=1):
+        if scene.get("card", {}).get("kind") not in CARD_KINDS:
+            raise SystemExit(f"scene {index} needs a card the studio can draw")
         frame = work / f"scene-{index:02d}.png"
         audio = work / f"scene-{index:02d}.mp3"
         clip = work / f"scene-{index:02d}.mp4"
-        draw_scene(story, scene, frame)
+        draw_scene(story, scene, frame, fizz, dot)
         asyncio.run(speak(scene["line"], audio))
         spoken = work / f"scene-{index:02d}.wav"
-        pad = 2.2 if scene["visual"] == "guess" else 0.45
+        pad = 2.2 if scene["card"]["kind"] == "choice" else 0.45
         subprocess.check_call(
             ["ffmpeg", "-y", "-i", str(audio), "-af", f"apad=pad_dur={pad}", str(spoken)],
             stdout=subprocess.DEVNULL,

@@ -11,55 +11,91 @@
       "speaker": "Dot",
       "line": "Yesterday is done. My drawing was for yesterday.",
       "caption": "Yesterday is done.",
-      "visual": "yesterday"
+      "card": {
+        "kind": "note",
+        "title": "Yesterday",
+        "subtitle": "done",
+        "strike": true
+      }
     },
     {
       "speaker": "Fizz",
       "line": "Look outside. Morning came. Today is a new day.",
       "caption": "Today is a new day.",
-      "visual": "morning"
+      "card": {
+        "kind": "sun",
+        "label": "Morning"
+      }
     },
     {
       "speaker": "Dot",
       "line": "Is the whole new year already here?",
       "caption": "Is the whole year here?",
-      "visual": "morning"
+      "card": {
+        "kind": "note",
+        "title": "The whole year?",
+        "subtitle": "All at once?"
+      }
     },
     {
       "speaker": "Fizz",
       "line": "Does a new year start with one day, or with all the days at once?",
       "caption": "One day, or all the days?",
-      "visual": "guess"
+      "card": {
+        "kind": "choice",
+        "left": "One day",
+        "right": "All the days",
+        "prompt": "Which one starts the year?"
+      }
     },
     {
       "speaker": "Dot",
       "line": "One day?",
       "caption": "One day?",
-      "visual": "guess"
+      "card": {
+        "kind": "choice",
+        "left": "One day",
+        "right": "All the days",
+        "prompt": "Which one starts the year?"
+      }
     },
     {
       "speaker": "Fizz",
       "line": "Yes. Today is the first day. The other days come one at a time.",
       "caption": "The other days come one at a time.",
-      "visual": "answer"
+      "card": {
+        "kind": "answer",
+        "big": "1",
+        "label": "First day"
+      }
     },
     {
       "speaker": "Both",
       "line": "A new year starts with one day.",
       "caption": "A new year starts with one day.",
-      "visual": "answer"
+      "card": {
+        "kind": "answer",
+        "big": "1",
+        "label": "One day starts it"
+      }
     },
     {
       "speaker": "Fizz",
       "line": "Look around. Tell a grown-up one thing you see today.",
       "caption": "Name one thing you see today.",
-      "visual": "today"
+      "card": {
+        "kind": "action",
+        "title": "Look around"
+      }
     },
     {
       "speaker": "Dot",
       "line": "See you on the next day.",
       "caption": "See you on the next day.",
-      "visual": "bye"
+      "card": {
+        "kind": "note",
+        "title": "Next day"
+      }
     }
   ]
 }
