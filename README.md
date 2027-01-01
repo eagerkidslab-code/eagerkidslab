@@ -35,4 +35,6 @@ The YouTube channel is linked from `public/js/site.js`, and the videos are liste
 
 ## Daily videos
 
-`topic-agent/` picks a topic and writes the script. `studio/` renders it. See [studio/VIDEO_GUIDE.md](studio/VIDEO_GUIDE.md).
+`topic-agent/` picks a topic and writes the script. `studio/` renders it. See [studio/VIDEO_GUIDE.md](studio/VIDEO_GUIDE.md) and [topic-agent/AGENT.md](topic-agent/AGENT.md).
+
+A story is rendered only after it passes the meaningfulness check in the topic agent. The studio places the channel characters from `studio/assets/`. A new story changes the cards and the spoken lines.

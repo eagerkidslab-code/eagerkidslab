@@ -1,0 +1,101 @@
+{
+  "date": "2027-01-01",
+  "title": "A new year starts with one day",
+  "youtube_title": "What Starts a New Year? One Day | Eager Kids Lab",
+  "category": "Numbers and Patterns",
+  "idea": "A new year starts with one day.",
+  "parent_follow_up": "What is one thing you see today?",
+  "description": "Yesterday is done. Dot wonders if the whole new year is already here. Guess with Fizz: does a new year start with one day, or with all the days at once? Then look around and name one thing you see today.\n\n#EagerKidsLab #NewYear #PreschoolLearning #Shorts",
+  "scenes": [
+    {
+      "speaker": "Dot",
+      "line": "Yesterday is done. My drawing was for yesterday.",
+      "caption": "Yesterday is done.",
+      "card": {
+        "kind": "note",
+        "title": "Yesterday",
+        "subtitle": "done",
+        "strike": true
+      }
+    },
+    {
+      "speaker": "Fizz",
+      "line": "Look outside. Morning came. Today is a new day.",
+      "caption": "Today is a new day.",
+      "card": {
+        "kind": "sun",
+        "label": "Morning"
+      }
+    },
+    {
+      "speaker": "Dot",
+      "line": "Is the whole new year already here?",
+      "caption": "Is the whole year here?",
+      "card": {
+        "kind": "note",
+        "title": "The whole year?",
+        "subtitle": "All at once?"
+      }
+    },
+    {
+      "speaker": "Fizz",
+      "line": "Does a new year start with one day, or with all the days at once?",
+      "caption": "One day, or all the days?",
+      "card": {
+        "kind": "choice",
+        "left": "One day",
+        "right": "All the days",
+        "prompt": "Which one starts the year?"
+      }
+    },
+    {
+      "speaker": "Dot",
+      "line": "One day?",
+      "caption": "One day?",
+      "card": {
+        "kind": "choice",
+        "left": "One day",
+        "right": "All the days",
+        "prompt": "Which one starts the year?"
+      }
+    },
+    {
+      "speaker": "Fizz",
+      "line": "Yes. Today is the first day. The other days come one at a time.",
+      "caption": "The other days come one at a time.",
+      "card": {
+        "kind": "answer",
+        "big": "1",
+        "label": "First day"
+      }
+    },
+    {
+      "speaker": "Both",
+      "line": "A new year starts with one day.",
+      "caption": "A new year starts with one day.",
+      "card": {
+        "kind": "answer",
+        "big": "1",
+        "label": "One day starts it"
+      }
+    },
+    {
+      "speaker": "Fizz",
+      "line": "Look around. Tell a grown-up one thing you see today.",
+      "caption": "Name one thing you see today.",
+      "card": {
+        "kind": "action",
+        "title": "Look around"
+      }
+    },
+    {
+      "speaker": "Dot",
+      "line": "See you on the next day.",
+      "caption": "See you on the next day.",
+      "card": {
+        "kind": "note",
+        "title": "Next day"
+      }
+    }
+  ]
+}
